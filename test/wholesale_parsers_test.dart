@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wholesale_stock/features/wholesale_shops/services/wholesale_parsers.dart';
+import 'package:stock_manager/features/shops/services/stock_file_parser.dart';
 
 void main() {
   group('InvoicePdfParser', () {
-    test('parses B2B-RJ-116-26-27 Tax Invoice without double-counting e-Way Bill', () {
-      const sampleText = '''
+    test(
+      'parses B2B-RJ-116-26-27 Tax Invoice without double-counting e-Way Bill',
+      () {
+        const sampleText = '''
 Tax Invoice
 RAIGON ART GALLERY
 Consignee (Ship to)
@@ -38,17 +40,20 @@ e-Way Bill
 39211100 1912365-HW P/Frame RJ Thread Muslim 1 3 NOS 4,956.00 9+9
 ''';
 
-      final parsed = InvoicePdfParser.parseText(sampleText);
-      expect(parsed.invoiceNumber, 'B2B-RJ-116-26-27');
-      expect(parsed.invoiceDate, '10-Nov-26');
-      expect(parsed.poNumber, '4506671008');
-      expect(parsed.consigneeText.toLowerCase(), contains('trivandrum'));
-      expect(parsed.items.length, 13);
-      expect(parsed.totalQty, 272);
-    });
+        final parsed = InvoicePdfParser.parseText(sampleText);
+        expect(parsed.invoiceNumber, 'B2B-RJ-116-26-27');
+        expect(parsed.invoiceDate, '10-Nov-26');
+        expect(parsed.poNumber, '4506671008');
+        expect(parsed.consigneeText.toLowerCase(), contains('trivandrum'));
+        expect(parsed.items.length, 13);
+        expect(parsed.totalQty, 272);
+      },
+    );
 
-    test('parses B2B-RJ-111-26-27 with lowercase nos and compact HWP description', () {
-      const sampleText = '''
+    test(
+      'parses B2B-RJ-111-26-27 with lowercase nos and compact HWP description',
+      () {
+        const sampleText = '''
 Tax Invoice
 Buyer (Bill to)
 LULU INTERNATIONAL SHOPPING MALLS PVT LTD
@@ -68,11 +73,12 @@ Dated 3-Nov-26
 Total 158.00 nos
 ''';
 
-      final parsed = InvoicePdfParser.parseText(sampleText);
-      expect(parsed.invoiceNumber, 'B2B-RJ-111-26-27');
-      expect(parsed.items.length, 8);
-      expect(parsed.totalQty, 158);
-    });
+        final parsed = InvoicePdfParser.parseText(sampleText);
+        expect(parsed.invoiceNumber, 'B2B-RJ-111-26-27');
+        expect(parsed.items.length, 8);
+        expect(parsed.totalQty, 158);
+      },
+    );
   });
 
   group('SalesCsvParser', () {

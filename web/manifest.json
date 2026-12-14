@@ -1,6 +1,6 @@
 {
-    "name": "wholesale_stock",
-    "short_name": "wholesale_stock",
+    "name": "stock_manager",
+    "short_name": "stock_manager",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

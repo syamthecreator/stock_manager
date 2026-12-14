@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:wholesale_stock/core/theme/ds_colors.dart';
-import 'package:wholesale_stock/features/overview/presentation/screens/wholesale_home_screen.dart';
-import 'package:wholesale_stock/core/provider/theme_provider.dart';
-import 'package:wholesale_stock/core/provider/wholesale_stock_provider.dart';
+import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/theme_provider.dart';
+import 'package:stock_manager/core/theme/app_colors.dart';
+import 'package:stock_manager/features/overview/presentation/screens/home_screen.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +22,7 @@ class WholesaleStockApp extends StatelessWidget {
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) => MaterialApp(
-          title: 'Stock Analytics',
+          title: 'Wholesale Stock Manager',
           debugShowCheckedModeBanner: false,
           themeMode: themeProvider.themeMode,
           themeAnimationDuration: const Duration(milliseconds: 360),
@@ -30,18 +30,18 @@ class WholesaleStockApp extends StatelessWidget {
           theme: ThemeData(
             brightness: Brightness.light,
             useMaterial3: true,
-            scaffoldBackgroundColor: DsColors.light.pageBg,
+            scaffoldBackgroundColor: AppColors.light.pageBg,
             colorScheme: ColorScheme.fromSeed(
-              seedColor: DsColors.light.primary,
+              seedColor: AppColors.light.primary,
               brightness: Brightness.light,
             ),
           ),
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             useMaterial3: true,
-            scaffoldBackgroundColor: DsColors.dark.pageBg,
+            scaffoldBackgroundColor: AppColors.dark.pageBg,
             colorScheme: ColorScheme.fromSeed(
-              seedColor: DsColors.dark.primary,
+              seedColor: AppColors.dark.primary,
               brightness: Brightness.dark,
             ),
           ),

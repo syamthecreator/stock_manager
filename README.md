@@ -1,4 +1,4 @@
-# wholesale_stock
+# stock_manager
 
 A new Flutter project.
 
