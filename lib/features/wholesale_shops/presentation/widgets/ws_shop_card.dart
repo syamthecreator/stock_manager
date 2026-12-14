@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:wholesale_stock/core/theme/ds_theme.dart';
+import 'package:wholesale_stock/core/widgets/ds_animations.dart';
 import 'package:wholesale_stock/core/widgets/ds_charts.dart';
 import 'package:wholesale_stock/core/widgets/ds_components.dart';
 import 'package:wholesale_stock/core/widgets/ds_dialog.dart';
@@ -9,64 +10,6 @@ import 'package:wholesale_stock/features/wholesale_shops/models/wholesale_stock_
 import 'package:wholesale_stock/core/provider/wholesale_stock_provider.dart';
 
 import 'ws_dialogs.dart';
-
-/// Fade + slide-up entrance with a start delay (ms) for staggering.
-class WsReveal extends StatelessWidget {
-  const WsReveal({super.key, required this.child, this.delay = 0});
-
-  final Widget child;
-  final int delay;
-
-  @override
-  Widget build(BuildContext context) {
-    const animMs = 500;
-    final totalMs = delay + animMs;
-    final startT = totalMs == 0 ? 0.0 : delay / totalMs;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: totalMs),
-      builder: (context, raw, _) {
-        final t = raw <= startT
-            ? 0.0
-            : Curves.easeOutCubic.transform(
-                ((raw - startT) / (1 - startT)).clamp(0.0, 1.0),
-              );
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * 16),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Number that counts up to [value].
-class WsCountUp extends StatelessWidget {
-  const WsCountUp({
-    super.key,
-    required this.value,
-    required this.style,
-    this.suffix = '',
-  });
-
-  final int value;
-  final TextStyle style;
-  final String suffix;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.toDouble()),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, _) => Text('${v.round()}$suffix', style: style),
-    );
-  }
-}
 
 /// Partner card displaying branch count, stock alerts, sell-through ring,
 /// and sent/sold/balance totals. Tapping opens the shop's detail workspace.
@@ -83,13 +26,14 @@ class WsShopCard extends StatelessWidget {
 
     final branches = provider.branchesForShop(shop.id);
     final summary = provider.computeShopSummary(shop.id);
-    final totalSent = summary.fold(0, (s, r) => s + r.sentQty);
-    final totalSold = summary.fold(0, (s, r) => s + r.soldQty);
-    final totalBal = summary.fold(0, (s, r) => s + r.balanceQty);
+    final metrics = StockMetrics.fromRows(summary);
+    final totalSent = metrics.sent;
+    final totalSold = metrics.totalSold;
+    final totalBal = metrics.invoicedBalance;
     final alerts = summary
         .where((r) => r.status != StockItemStatus.healthy)
         .length;
-    final ratio = totalSent > 0 ? (totalSold / totalSent).clamp(0.0, 1.0) : 0.0;
+    final ratio = metrics.sellThroughRatio;
 
     return DsCard(
       onTap: () => provider.selectShop(shop.id),

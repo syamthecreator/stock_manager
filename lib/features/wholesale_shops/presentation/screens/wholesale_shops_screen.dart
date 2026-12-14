@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:wholesale_stock/core/theme/ds_colors.dart';
 import 'package:wholesale_stock/core/theme/ds_theme.dart';
 import 'package:wholesale_stock/core/theme/ds_tokens.dart';
+import 'package:wholesale_stock/core/widgets/ds_animations.dart';
 import 'package:wholesale_stock/core/widgets/ds_buttons.dart';
 import 'package:wholesale_stock/core/widgets/ds_components.dart';
 import 'package:wholesale_stock/core/provider/wholesale_stock_provider.dart';

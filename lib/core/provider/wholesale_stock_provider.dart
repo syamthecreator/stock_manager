@@ -19,7 +19,6 @@ class WholesaleStockProvider extends ChangeNotifier {
   bool _initialized = false;
   bool _busy = false;
 
-  // Workspace UI state (replaces all widget setState)
   WorkspaceSection _section = WorkspaceSection.overview;
   String? _selectedShopId;
   String? _selectedBranchId;
@@ -193,8 +192,7 @@ class WholesaleStockProvider extends ChangeNotifier {
     return null;
   }
 
-  WholesaleBranch? matchBranchByConsignee(
-      String shopId, String consigneeText) {
+  WholesaleBranch? matchBranchByConsignee(String shopId, String consigneeText) {
     final lower = consigneeText.toLowerCase();
     if (lower.isEmpty) return null;
     for (final b in branchesForShop(shopId)) {
@@ -272,8 +270,9 @@ class WholesaleStockProvider extends ChangeNotifier {
       shopId: shopId,
       name: name.trim(),
       siteCodes: siteCodes.where((e) => e.trim().isNotEmpty).toList(),
-      addressKeywords:
-          addressKeywords.where((e) => e.trim().isNotEmpty).toList(),
+      addressKeywords: addressKeywords
+          .where((e) => e.trim().isNotEmpty)
+          .toList(),
       lowStockThreshold: lowStockThreshold,
       createdAt: DateTime.now(),
     );
@@ -455,7 +454,7 @@ class WholesaleStockProvider extends ChangeNotifier {
     final rows = map.values.map((acc) {
       final balance = acc.sent + acc.adjustment - acc.sold;
       final StockItemStatus status;
-      if (acc.sent == 0 && acc.adjustment == 0 && acc.sold > 0) {
+      if (acc.sent == 0 && acc.adjustment == 0) {
         status = StockItemStatus.previousDelivery;
       } else if (balance < 0) {
         status = StockItemStatus.mismatch;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../theme/ds_colors.dart';
@@ -232,4 +232,41 @@ void showDsSnackBar(
       ),
     ),
   );
+}
+
+/// Reusable themed form field for dialogs and modal forms.
+class DsTextField extends StatelessWidget {
+  const DsTextField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hintText,
+    this.icon,
+    this.autofocus = false,
+    this.keyboardType,
+    this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? hintText;
+  final IconData? icon;
+  final bool autofocus;
+  final TextInputType? keyboardType;
+  final ValueChanged<String>? onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      autofocus: autofocus,
+      keyboardType: keyboardType,
+      onSubmitted: onSubmitted,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hintText,
+        prefixIcon: icon != null ? Icon(icon, size: 18) : null,
+      ),
+    );
+  }
 }

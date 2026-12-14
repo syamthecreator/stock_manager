@@ -1,12 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../theme/ds_colors.dart';
 import '../theme/ds_theme.dart';
 import '../theme/ds_tokens.dart';
+import 'ds_hover.dart';
 
 /// Elevated surface used for every dashboard panel.
-class DsCard extends StatefulWidget {
+class DsCard extends StatelessWidget {
   const DsCard({
     super.key,
     required this.child,
@@ -25,67 +26,48 @@ class DsCard extends StatefulWidget {
   final bool shadow;
 
   @override
-  State<DsCard> createState() => _DsCardState();
-}
-
-class _DsCardState extends State<DsCard> {
-  final ValueNotifier<bool> _hover = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _hover.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final radius = BorderRadius.circular(widget.radius);
-    final interactive = widget.onTap != null;
+    final borderRadius = BorderRadius.circular(radius);
+    final interactive = onTap != null;
 
-    Widget content = Padding(padding: widget.padding, child: widget.child);
+    Widget content = Padding(padding: padding, child: child);
     if (interactive) {
       content = InkWell(
-        onTap: widget.onTap,
-        borderRadius: radius,
+        onTap: onTap,
+        borderRadius: borderRadius,
         child: content,
       );
     }
 
-    return MouseRegion(
-      onEnter: interactive ? (_) => _hover.value = true : null,
-      onExit: interactive ? (_) => _hover.value = false : null,
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _hover,
-        builder: (context, hover, child) => AnimatedContainer(
-          duration: DsMotion.fast,
-          curve: DsMotion.curve,
-          transform: Matrix4.translationValues(0, hover ? -2 : 0, 0),
-          decoration: BoxDecoration(
-            color: c.surface,
-            gradient: c.isDark
-                ? LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.white.withValues(alpha: hover ? 0.045 : 0.025),
-                      Colors.transparent,
-                    ],
-                    stops: const [0.0, 0.25],
-                  )
-                : null,
-            borderRadius: radius,
-            border: Border.all(
-              color: hover ? c.primary.withValues(alpha: 0.5) : c.border,
-            ),
-            boxShadow: widget.shadow
-                ? (hover ? c.liftedShadow : c.softShadow)
-                : null,
+    return DsHoverBuilder(
+      enabled: interactive,
+      child: Material(type: MaterialType.transparency, child: content),
+      builder: (context, hover, builtChild) => AnimatedContainer(
+        duration: DsMotion.fast,
+        curve: DsMotion.curve,
+        transform: Matrix4.translationValues(0, hover ? -2 : 0, 0),
+        decoration: BoxDecoration(
+          color: c.surface,
+          gradient: c.isDark
+              ? LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.white.withValues(alpha: hover ? 0.045 : 0.025),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.25],
+                )
+              : null,
+          borderRadius: borderRadius,
+          border: Border.all(
+            color: hover ? c.primary.withValues(alpha: 0.5) : c.border,
           ),
-          clipBehavior: widget.clip ? Clip.antiAlias : Clip.none,
-          child: child,
+          boxShadow: shadow ? (hover ? c.liftedShadow : c.softShadow) : null,
         ),
-        child: Material(type: MaterialType.transparency, child: content),
+        clipBehavior: clip ? Clip.antiAlias : Clip.none,
+        child: builtChild,
       ),
     );
   }
@@ -482,7 +464,7 @@ class DsEmptyState extends StatelessWidget {
 }
 
 /// Row wrapper that tints on hover (tables, lists).
-class DsHoverRow extends StatefulWidget {
+class DsHoverRow extends StatelessWidget {
   const DsHoverRow({
     super.key,
     required this.child,
@@ -493,33 +475,15 @@ class DsHoverRow extends StatefulWidget {
   final EdgeInsetsGeometry padding;
 
   @override
-  State<DsHoverRow> createState() => _DsHoverRowState();
-}
-
-class _DsHoverRowState extends State<DsHoverRow> {
-  final ValueNotifier<bool> _hover = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _hover.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    return MouseRegion(
-      onEnter: (_) => _hover.value = true,
-      onExit: (_) => _hover.value = false,
-      child: ValueListenableBuilder<bool>(
-        valueListenable: _hover,
-        builder: (context, hover, child) => AnimatedContainer(
-          duration: DsMotion.fast,
-          color: hover ? c.surfaceHover : Colors.transparent,
-          padding: widget.padding,
-          child: child,
-        ),
-        child: widget.child,
+    return DsHoverBuilder(
+      child: child,
+      builder: (context, hover, builtChild) => AnimatedContainer(
+        duration: DsMotion.fast,
+        color: hover ? c.surfaceHover : Colors.transparent,
+        padding: padding,
+        child: builtChild,
       ),
     );
   }

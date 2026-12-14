@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:wholesale_stock/core/provider/theme_provider.dart';
@@ -7,9 +7,8 @@ import 'package:wholesale_stock/core/provider/wholesale_stock_provider.dart';
 import '../theme/ds_colors.dart';
 import '../theme/ds_theme.dart';
 import '../theme/ds_tokens.dart';
+import 'ds_hover.dart';
 
-/// Brand mark used in the sidebar and drawer.
-/// Brand mark used in the sidebar and drawer. Tap to toggle the sidebar.
 /// Brand mark used in the sidebar and drawer.
 /// In compact (closed) mode, tapping it opens the sidebar.
 class WsBrandMark extends StatelessWidget {
@@ -378,7 +377,7 @@ class _CollapseButton extends StatelessWidget {
   }
 }
 
-class _NavItem extends StatefulWidget {
+class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.icon,
     required this.label,
@@ -398,64 +397,45 @@ class _NavItem extends StatefulWidget {
   final bool collapsed;
 
   @override
-  State<_NavItem> createState() => _NavItemState();
-}
-
-class _NavItemState extends State<_NavItem> {
-  final ValueNotifier<bool> _hover = ValueNotifier<bool>(false);
-
-  @override
-  void dispose() {
-    _hover.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final c = context.ds;
     final t = context.dsText;
-    final active = widget.active;
 
     final leading = Icon(
-      active ? (widget.activeIcon ?? widget.icon) : widget.icon,
+      active ? (activeIcon ?? icon) : icon,
       size: 18,
       color: active ? c.primary : c.textMuted,
     );
 
-    if (widget.collapsed) {
-      final tooltipText = widget.trailingCount != null
-          ? '${widget.label} (${widget.trailingCount})'
-          : widget.label;
+    if (collapsed) {
+      final tooltipText = trailingCount != null
+          ? '$label ($trailingCount)'
+          : label;
       return Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
         child: Tooltip(
           message: tooltipText,
-          child: MouseRegion(
-            onEnter: (_) => _hover.value = true,
-            onExit: (_) => _hover.value = false,
-            child: InkWell(
-              onTap: widget.onTap,
+          child: DsHoverBuilder(
+            child: leading,
+            builder: (context, hover, child) => InkWell(
+              onTap: onTap,
               borderRadius: BorderRadius.circular(DsRadius.md),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: _hover,
-                builder: (context, hover, child) => AnimatedContainer(
-                  duration: DsMotion.fast,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
+              child: AnimatedContainer(
+                duration: DsMotion.fast,
+                height: 40,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: active
+                      ? c.primarySoft
+                      : (hover ? c.surfaceHover : Colors.transparent),
+                  borderRadius: BorderRadius.circular(DsRadius.md),
+                  border: Border.all(
                     color: active
-                        ? c.primarySoft
-                        : (hover ? c.surfaceHover : Colors.transparent),
-                    borderRadius: BorderRadius.circular(DsRadius.md),
-                    border: Border.all(
-                      color: active
-                          ? c.primary.withValues(alpha: 0.24)
-                          : Colors.transparent,
-                    ),
+                        ? c.primary.withValues(alpha: 0.24)
+                        : Colors.transparent,
                   ),
-                  child: child,
                 ),
-                child: leading,
+                child: child,
               ),
             ),
           ),
@@ -465,82 +445,74 @@ class _NavItemState extends State<_NavItem> {
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-      child: MouseRegion(
-        onEnter: (_) => _hover.value = true,
-        onExit: (_) => _hover.value = false,
-        child: InkWell(
-          onTap: widget.onTap,
-          borderRadius: BorderRadius.circular(DsRadius.md),
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _hover,
-            builder: (context, hover, child) => AnimatedContainer(
+      child: DsHoverBuilder(
+        child: Row(
+          children: [
+            AnimatedContainer(
               duration: DsMotion.fast,
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              width: 3,
+              height: 16,
+              margin: const EdgeInsets.only(right: 9),
               decoration: BoxDecoration(
-                color: active
-                    ? c.primarySoft
-                    : (hover ? c.surfaceHover : Colors.transparent),
-                borderRadius: BorderRadius.circular(DsRadius.md),
-                border: Border.all(
-                  color: active
-                      ? c.primary.withValues(alpha: 0.2)
-                      : Colors.transparent,
+                color: active ? c.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(DsRadius.pill),
+              ),
+            ),
+            leading,
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.body.copyWith(
+                  fontSize: 13.5,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                  color: active ? c.textPrimary : c.textSecondary,
                 ),
               ),
-              child: child,
             ),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: DsMotion.fast,
-                  width: 3,
-                  height: 16,
-                  margin: const EdgeInsets.only(right: 9),
-                  decoration: BoxDecoration(
-                    color: active ? c.primary : Colors.transparent,
-                    borderRadius: BorderRadius.circular(DsRadius.pill),
+            if (trailingCount != null)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: active ? c.surface : c.surfaceAlt,
+                  borderRadius: BorderRadius.circular(DsRadius.pill),
+                  border: Border.all(
+                    color: active
+                        ? c.primary.withValues(alpha: 0.18)
+                        : c.border,
                   ),
                 ),
-                leading,
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    widget.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.body.copyWith(
-                      fontSize: 13.5,
-                      fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                      color: active ? c.textPrimary : c.textSecondary,
-                    ),
+                child: Text(
+                  '$trailingCount',
+                  style: t.caption.copyWith(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: active ? c.primary : c.textMuted,
                   ),
                 ),
-                if (widget.trailingCount != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 7,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: active ? c.surface : c.surfaceAlt,
-                      borderRadius: BorderRadius.circular(DsRadius.pill),
-                      border: Border.all(
-                        color: active
-                            ? c.primary.withValues(alpha: 0.18)
-                            : c.border,
-                      ),
-                    ),
-                    child: Text(
-                      '${widget.trailingCount}',
-                      style: t.caption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: active ? c.primary : c.textMuted,
-                      ),
-                    ),
-                  ),
-              ],
+              ),
+          ],
+        ),
+        builder: (context, hover, child) => InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(DsRadius.md),
+          child: AnimatedContainer(
+            duration: DsMotion.fast,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              color: active
+                  ? c.primarySoft
+                  : (hover ? c.surfaceHover : Colors.transparent),
+              borderRadius: BorderRadius.circular(DsRadius.md),
+              border: Border.all(
+                color: active
+                    ? c.primary.withValues(alpha: 0.2)
+                    : Colors.transparent,
+              ),
             ),
+            child: child,
           ),
         ),
       ),

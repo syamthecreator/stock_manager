@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:wholesale_stock/core/theme/ds_colors.dart';
 import 'package:wholesale_stock/features/overview/presentation/screens/wholesale_home_screen.dart';
@@ -22,7 +22,7 @@ class WholesaleStockApp extends StatelessWidget {
       ],
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) => MaterialApp(
-          title: 'Wholesale Stock Analytics',
+          title: 'Stock Analytics',
           debugShowCheckedModeBanner: false,
           themeMode: themeProvider.themeMode,
           themeAnimationDuration: const Duration(milliseconds: 360),

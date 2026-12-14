@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../theme/ds_colors.dart';
 import '../theme/ds_theme.dart';
@@ -24,7 +24,9 @@ class WsKpi {
   final String? subtext;
 }
 
-/// Responsive grid of statistic cards: 4-up on desktop, 2-up on tablet, 1-up on mobile.
+/// Responsive grid of statistic cards: 4-up on desktop, 2-up on tablet,
+/// 1-up on mobile. Cards in the same row always share the height of the
+/// tallest card (no fixed heights).
 class WsKpiGrid extends StatelessWidget {
   const WsKpiGrid({super.key, required this.items, this.spacing = 14});
 
@@ -38,15 +40,35 @@ class WsKpiGrid extends StatelessWidget {
         final w = constraints.maxWidth;
         final columns = w >= 900 ? 4 : (w >= 480 ? 2 : 1);
         final itemWidth = (w - spacing * (columns - 1)) / columns;
-        return Wrap(
-          spacing: spacing,
-          runSpacing: spacing,
+        final compact = itemWidth < 210;
+
+        // Split items into rows of [columns].
+        final rows = <List<WsKpi>>[];
+        for (var i = 0; i < items.length; i += columns) {
+          rows.add(items.sublist(i, (i + columns).clamp(0, items.length)));
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final k in items)
-              SizedBox(
-                width: itemWidth,
-                child: WsKpiCard(kpi: k, compact: itemWidth < 210),
+            for (var r = 0; r < rows.length; r++) ...[
+              if (r > 0) SizedBox(height: spacing),
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < columns; i++) ...[
+                      if (i > 0) SizedBox(width: spacing),
+                      Expanded(
+                        child: i < rows[r].length
+                            ? WsKpiCard(kpi: rows[r][i], compact: compact)
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
               ),
+            ],
           ],
         );
       },
@@ -110,15 +132,27 @@ class WsKpiCard extends StatelessWidget {
               DsIconTile(icon: kpi.icon, accent: kpi.accent, size: 34),
             ],
           ),
-          if (kpi.subtext != null) ...[
-            const SizedBox(height: 10),
-            Text(
-              kpi.subtext!,
-              style: t.caption.copyWith(fontSize: 11.5, color: c.textMuted),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
+          // Takes any extra height so the footer sits at the card bottom
+          // when a neighbouring card is taller.
+          Expanded(
+            child: kpi.subtext == null
+                ? const SizedBox.shrink()
+                : Align(
+                    alignment: Alignment.bottomLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        kpi.subtext!,
+                        style: t.caption.copyWith(
+                          fontSize: 11.5,
+                          color: c.textMuted,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+          ),
         ],
       ),
     );

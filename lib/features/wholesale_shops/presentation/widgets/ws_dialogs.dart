@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:wholesale_stock/features/wholesale_shops/models/wholesale_stock_models.dart';
 import 'package:wholesale_stock/features/wholesale_shops/services/wholesale_parsers.dart';
@@ -46,14 +46,12 @@ Future<String?> showShopFormDialog(
         icon: RemixIcons.store_2_line,
         accent: c.info,
         width: 420,
-        body: TextField(
+        body: DsTextField(
           controller: controller,
           autofocus: true,
-          decoration: _fieldDecoration(
-            label: 'Shop Name',
-            hintText: 'e.g. Lulu or Pothys',
-            icon: RemixIcons.store_line,
-          ),
+          label: 'Shop Name',
+          hintText: 'e.g. Lulu or Pothys',
+          icon: RemixIcons.store_line,
           onSubmitted: (v) {
             if (v.trim().isNotEmpty) Navigator.pop(ctx, v.trim());
           },
@@ -127,33 +125,27 @@ Future<BranchFormResult?> showBranchFormDialog(
         body: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
+            DsTextField(
               controller: nameCtrl,
               autofocus: true,
-              decoration: _fieldDecoration(
-                label: 'Branch Name',
-                hintText: 'e.g. Lulu Hypermarket, Kochi',
-                icon: RemixIcons.building_2_line,
-              ),
+              label: 'Branch Name',
+              hintText: 'e.g. Lulu Hypermarket, Kochi',
+              icon: RemixIcons.building_2_line,
             ),
             const SizedBox(height: 14),
-            TextField(
+            DsTextField(
               controller: kwCtrl,
-              decoration: _fieldDecoration(
-                label: 'Invoice Address Keywords (optional)',
-                hintText: 'e.g. kochi, edapally, ernakulam',
-                icon: RemixIcons.search_eye_line,
-              ),
+              label: 'Invoice Address Keywords (optional)',
+              hintText: 'e.g. kochi, edapally, ernakulam',
+              icon: RemixIcons.search_eye_line,
             ),
             const SizedBox(height: 14),
-            TextField(
+            DsTextField(
               controller: thresholdCtrl,
               keyboardType: TextInputType.number,
-              decoration: _fieldDecoration(
-                label: 'Low Stock Alert Limit (pcs)',
-                hintText: '5',
-                icon: RemixIcons.notification_3_line,
-              ),
+              label: 'Low Stock Alert Limit (pcs)',
+              hintText: '5',
+              icon: RemixIcons.notification_3_line,
             ),
           ],
         ),
@@ -268,14 +260,12 @@ Future<String?> showMapSiteCodeDialog(
                     onChanged: (v) => selectedBranchIdNotifier.value = v,
                   ),
                 if (createNew)
-                  TextField(
+                  DsTextField(
                     controller: newNameCtrl,
                     autofocus: true,
-                    decoration: _fieldDecoration(
-                      label: 'New Branch Name',
-                      hintText: 'e.g. Lulu Trivandrum',
-                      icon: RemixIcons.building_2_line,
-                    ),
+                    label: 'New Branch Name',
+                    hintText: 'e.g. Lulu Trivandrum',
+                    icon: RemixIcons.building_2_line,
                   ),
               ],
             ),
@@ -337,12 +327,10 @@ Future<InvoiceConfirmResult?> showInvoicePreviewDialog(
       final t = DsText.of(c.textPrimary, c.textMuted);
       final narrow = MediaQuery.sizeOf(ctx).width < 560;
 
-      final invoiceField = TextField(
+      final invoiceField = DsTextField(
         controller: invCtrl,
-        decoration: _fieldDecoration(
-          label: 'Invoice Number',
-          icon: RemixIcons.file_list_3_line,
-        ),
+        label: 'Invoice Number',
+        icon: RemixIcons.file_list_3_line,
       );
       final branchField = DropdownButtonFormField<String>(
         initialValue: branchId,
@@ -563,24 +551,20 @@ Future<AdjustmentResult?> showAdjustmentDialog(
                 onChanged: (v) => isRemovalNotifier.value = v,
               ),
               const SizedBox(height: 14),
-              TextField(
+              DsTextField(
                 controller: qtyCtrl,
                 autofocus: true,
                 keyboardType: TextInputType.number,
-                decoration: _fieldDecoration(
-                  label: 'Quantity (pcs)',
-                  hintText: 'Enter piece count',
-                  icon: RemixIcons.stack_line,
-                ),
+                label: 'Quantity (pcs)',
+                hintText: 'Enter piece count',
+                icon: RemixIcons.stack_line,
               ),
               const SizedBox(height: 14),
-              TextField(
+              DsTextField(
                 controller: reasonCtrl,
-                decoration: _fieldDecoration(
-                  label: 'Reason',
-                  hintText: 'e.g. Previous delivery count / Damaged return',
-                  icon: RemixIcons.edit_line,
-                ),
+                label: 'Reason',
+                hintText: 'e.g. Previous delivery count / Damaged return',
+                icon: RemixIcons.edit_line,
               ),
             ],
           ),

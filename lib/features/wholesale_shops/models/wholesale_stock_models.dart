@@ -321,3 +321,59 @@ class BranchStockSummaryRow {
   final int balanceQty;
   final StockItemStatus status;
 }
+
+/// Aggregated stock totals separating invoiced items from previous-delivery
+/// sales so previous deliveries never make invoiced balance look negative.
+class StockMetrics {
+  const StockMetrics({
+    required this.sent,
+    required this.invoicedSold,
+    required this.previousDeliverySold,
+    required this.previousDeliveryCount,
+    required this.invoicedBalance,
+    required this.invoicedSkuCount,
+  });
+
+  factory StockMetrics.fromRows(List<BranchStockSummaryRow> rows) {
+    var sent = 0;
+    var invoicedSold = 0;
+    var prevSold = 0;
+    var prevCount = 0;
+    var invoicedBal = 0;
+    var invoicedSkus = 0;
+
+    for (final r in rows) {
+      sent += r.sentQty;
+      if (r.status == StockItemStatus.previousDelivery) {
+        prevSold += r.soldQty;
+        prevCount++;
+      } else {
+        invoicedSold += r.soldQty;
+        invoicedBal += r.balanceQty;
+        invoicedSkus++;
+      }
+    }
+
+    return StockMetrics(
+      sent: sent,
+      invoicedSold: invoicedSold,
+      previousDeliverySold: prevSold,
+      previousDeliveryCount: prevCount,
+      invoicedBalance: invoicedBal,
+      invoicedSkuCount: invoicedSkus,
+    );
+  }
+
+  final int sent;
+  final int invoicedSold;
+  final int previousDeliverySold;
+  final int previousDeliveryCount;
+  final int invoicedBalance;
+  final int invoicedSkuCount;
+
+  int get totalSold => invoicedSold + previousDeliverySold;
+  double get sellThroughRatio =>
+      sent > 0 ? (invoicedSold / sent).clamp(0.0, 1.0) : 0.0;
+  int get sellThroughPercent =>
+      sent > 0 ? ((invoicedSold / sent) * 100).round() : 0;
+}

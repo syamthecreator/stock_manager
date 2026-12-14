@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:wholesale_stock/core/theme/ds_colors.dart';
@@ -7,6 +7,7 @@ import 'package:wholesale_stock/core/provider/wholesale_stock_provider.dart';
 
 import 'package:wholesale_stock/core/theme/ds_theme.dart';
 import 'package:wholesale_stock/core/theme/ds_tokens.dart';
+import 'package:wholesale_stock/core/widgets/ds_animations.dart';
 import 'package:wholesale_stock/core/widgets/ds_buttons.dart';
 import 'package:wholesale_stock/core/widgets/ds_charts.dart';
 import 'package:wholesale_stock/core/widgets/ds_components.dart';
@@ -24,12 +25,11 @@ class WsOverviewDashboard extends StatelessWidget {
     final provider = context.watch<WholesaleStockProvider>();
 
     final globalSummary = provider.computeGlobalSummary();
-    final globalSent = globalSummary.fold(0, (s, r) => s + r.sentQty);
-    final globalSold = globalSummary.fold(0, (s, r) => s + r.soldQty);
-    final globalBal = globalSummary.fold(0, (s, r) => s + r.balanceQty);
-    final sellThrough = globalSent > 0
-        ? ((globalSold / globalSent) * 100).round()
-        : 0;
+    final metrics = StockMetrics.fromRows(globalSummary);
+    final globalSent = metrics.sent;
+    final globalSold = metrics.totalSold;
+    final globalBal = metrics.invoicedBalance;
+    final sellThrough = metrics.sellThroughPercent;
     final attention = globalSummary
         .where((r) => r.status != StockItemStatus.healthy)
         .toList();
@@ -60,21 +60,25 @@ class WsOverviewDashboard extends StatelessWidget {
             badge: '$sellThrough% sell-through',
             icon: RemixIcons.shopping_bag_3_line,
             accent: c.success,
-            ratio: globalSent > 0 ? globalSold / globalSent : 0,
+            ratio: metrics.sellThroughRatio,
             subtext: globalSold == 0
                 ? 'Upload CSV / XLSX sales report'
-                : 'Net of customer returns',
+                : (metrics.previousDeliverySold > 0
+                      ? '${metrics.invoicedSold} invoiced • ${metrics.previousDeliverySold} prev. delivery'
+                      : 'Net of customer returns'),
           ),
           _OverviewKpi(
             label: 'Remaining at Shops',
             value: globalBal,
-            badge: '${globalSummary.length} active SKUs',
+            badge: '${metrics.invoicedSkuCount} invoiced SKUs',
             icon: RemixIcons.stack_line,
             accent: c.violet,
             ratio: globalSent > 0 ? (globalBal / globalSent) : 0,
             subtext: globalSummary.isEmpty
                 ? 'No SKU inventory tracked yet'
-                : 'Calculated live from reports',
+                : (metrics.previousDeliveryCount > 0
+                      ? 'Excludes ${metrics.previousDeliveryCount} prev. delivery SKUs'
+                      : 'Calculated live from reports'),
           ),
           _OverviewKpi(
             label: 'Attention Required',
@@ -95,7 +99,7 @@ class WsOverviewDashboard extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.only(bottom: 8),
           children: [
-            _Reveal(
+            WsReveal(
               delay: 0,
               child: _HeroCard(
                 sent: globalSent,
@@ -120,7 +124,7 @@ class WsOverviewDashboard extends StatelessWidget {
                     for (var i = 0; i < kpis.length; i++)
                       SizedBox(
                         width: itemW,
-                        child: _Reveal(
+                        child: WsReveal(
                           delay: 90 + i * 70,
                           child: _KpiTile(kpi: kpis[i]),
                         ),
@@ -131,11 +135,11 @@ class WsOverviewDashboard extends StatelessWidget {
             ),
             const SizedBox(height: 18),
             if (stackCharts) ...[
-              _Reveal(delay: 380, child: healthCard),
+              WsReveal(delay: 380, child: healthCard),
               const SizedBox(height: 16),
-              _Reveal(delay: 450, child: velocityCard),
+              WsReveal(delay: 450, child: velocityCard),
             ] else
-              _Reveal(
+              WsReveal(
                 delay: 380,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +152,7 @@ class WsOverviewDashboard extends StatelessWidget {
               ),
             const SizedBox(height: 22),
             if (provider.shops.isEmpty)
-              _Reveal(
+              WsReveal(
                 delay: 500,
                 child: DsCard(
                   padding: EdgeInsets.zero,
@@ -193,7 +197,7 @@ class WsOverviewDashboard extends StatelessWidget {
                 ),
               )
             else ...[
-              _Reveal(
+              WsReveal(
                 delay: 500,
                 child: DsSectionHeader(
                   title: 'Wholesale Partners',
@@ -219,7 +223,7 @@ class WsOverviewDashboard extends StatelessWidget {
                       for (var i = 0; i < filteredShops.length; i++)
                         SizedBox(
                           width: itemW,
-                          child: _Reveal(
+                          child: WsReveal(
                             delay: 560 + (i.clamp(0, 6)) * 70,
                             child: _ShopCard(
                               provider: provider,
@@ -234,7 +238,7 @@ class WsOverviewDashboard extends StatelessWidget {
             ],
             if (provider.shops.isNotEmpty) ...[
               const SizedBox(height: 22),
-              _Reveal(delay: 700, child: _AttentionCard(rows: attention)),
+              WsReveal(delay: 700, child: _AttentionCard(rows: attention)),
             ],
           ],
         );
@@ -244,62 +248,6 @@ class WsOverviewDashboard extends StatelessWidget {
 }
 
 // ---------------------------------------------------------------------------
-// MOTION HELPERS
-// ---------------------------------------------------------------------------
-
-/// Fade + slide-up entrance with a start delay (ms) for staggering.
-class _Reveal extends StatelessWidget {
-  const _Reveal({required this.child, this.delay = 0});
-
-  final Widget child;
-  final int delay;
-
-  @override
-  Widget build(BuildContext context) {
-    const animMs = 500;
-    final totalMs = delay + animMs;
-    final startT = totalMs == 0 ? 0.0 : delay / totalMs;
-
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: totalMs),
-      builder: (context, raw, _) {
-        final t = raw <= startT
-            ? 0.0
-            : Curves.easeOutCubic.transform(
-                ((raw - startT) / (1 - startT)).clamp(0.0, 1.0),
-              );
-        return Opacity(
-          opacity: t,
-          child: Transform.translate(
-            offset: Offset(0, (1 - t) * 16),
-            child: child,
-          ),
-        );
-      },
-    );
-  }
-}
-
-/// Number that counts up to [value].
-class _CountUp extends StatelessWidget {
-  const _CountUp({required this.value, required this.style, this.suffix = ''});
-
-  final int value;
-  final TextStyle style;
-  final String suffix;
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: value.toDouble()),
-      duration: const Duration(milliseconds: 900),
-      curve: Curves.easeOutCubic,
-      builder: (context, v, _) => Text('${v.round()}$suffix', style: style),
-    );
-  }
-}
-
 // ---------------------------------------------------------------------------
 // HERO
 // ---------------------------------------------------------------------------
@@ -361,7 +309,7 @@ class _HeroCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            _CountUp(
+            WsCountUp(
               value: balance,
               style: t.display.copyWith(
                 fontSize: 38,
@@ -397,7 +345,7 @@ class _HeroCard extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _CountUp(
+          WsCountUp(
             value: sellThrough,
             suffix: '%',
             style: t.heading.copyWith(
@@ -581,7 +529,7 @@ class _KpiTile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: _CountUp(
+            child: WsCountUp(
               value: kpi.value,
               suffix: kpi.unit,
               style: t.display.copyWith(
@@ -621,13 +569,14 @@ class _ShopCard extends StatelessWidget {
     final c = context.ds;
     final t = context.dsText;
     final rows = provider.computeShopSummary(shop.id);
-    final sent = rows.fold(0, (a, b) => a + b.sentQty);
-    final sold = rows.fold(0, (a, b) => a + b.soldQty);
-    final bal = rows.fold(0, (a, b) => a + b.balanceQty);
+    final m = StockMetrics.fromRows(rows);
+    final sent = m.sent;
+    final sold = m.totalSold;
+    final bal = m.invoicedBalance;
     final alerts = rows
         .where((r) => r.status != StockItemStatus.healthy)
         .length;
-    final pct = sent > 0 ? (sold / sent) : 0.0;
+    final pct = m.sellThroughRatio;
     final branches = provider.branchesForShop(shop.id).length;
 
     Widget stat(String label, int v, Color color) => Expanded(
@@ -636,7 +585,7 @@ class _ShopCard extends StatelessWidget {
         children: [
           Text(label, style: t.caption.copyWith(fontSize: 11)),
           const SizedBox(height: 2),
-          _CountUp(
+          WsCountUp(
             value: v,
             style: t.numberStrong.copyWith(fontSize: 16, color: color),
           ),
@@ -901,8 +850,9 @@ class _ShopVelocityCard extends StatelessWidget {
     final rowsData = <(String, int, int)>[];
     for (final s in shops) {
       final sum = provider.computeShopSummary(s.id);
-      final sent = sum.fold(0, (a, b) => a + b.sentQty);
-      final sold = sum.fold(0, (a, b) => a + b.soldQty);
+      final m = StockMetrics.fromRows(sum);
+      final sent = m.sent;
+      final sold = m.invoicedSold;
       totalSent += sent;
       totalSold += sold;
       if (sent > maxQty) maxQty = sent;
