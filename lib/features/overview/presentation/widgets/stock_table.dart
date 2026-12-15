@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 
 import 'package:stock_manager/core/theme/app_theme.dart';
 import 'package:stock_manager/core/theme/design_tokens.dart';
-import 'package:stock_manager/core/widgets/app_buttons.dart';
 import 'package:stock_manager/core/widgets/app_common_widgets.dart';
 
 import '../../../shops/presentation/widgets/status.dart';
@@ -25,7 +24,7 @@ class StockTable extends StatelessWidget {
     required this.onAdjust,
   });
 
-  final WholesaleBranch? selectedBranch;
+  final Branch? selectedBranch;
   final List<BranchStockSummaryRow> rows;
   final void Function(BranchStockSummaryRow row) onAdjust;
 
@@ -34,7 +33,6 @@ class StockTable extends StatelessWidget {
   static const int _fDesc = 44;
   static const int _fNumber = 12;
   static const int _fStatus = 18;
-  static const int _fAction = 14;
 
   static const double _hPad = 20;
   static const double _minWidth = 980;
@@ -42,7 +40,7 @@ class StockTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
 
     if (rows.isEmpty) {
       final filtered =
@@ -84,7 +82,7 @@ class StockTable extends StatelessWidget {
     );
   }
 
-  Widget _header(BuildContext context, WholesaleStockProvider provider) {
+  Widget _header(BuildContext context, StockProvider provider) {
     final c = context.ds;
     final t = context.dsText;
     return Container(
@@ -137,18 +135,7 @@ class StockTable extends StatelessWidget {
           ),
           Expanded(
             flex: _fStatus,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: _SortHeader(
-                label: 'STATUS',
-                column: StockSortColumn.status,
-                provider: provider,
-              ),
-            ),
-          ),
-          Expanded(
-            flex: _fAction,
-            child: Text('ACTION', textAlign: TextAlign.right, style: t.label),
+            child: Text('STATUS', textAlign: TextAlign.center, style: t.label),
           ),
         ],
       ),
@@ -227,27 +214,24 @@ class StockTable extends StatelessWidget {
           ),
           Expanded(
             flex: _fStatus,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: WsStatusPill(status: row.status),
-              ),
-            ),
-          ),
-          Expanded(
-            flex: _fAction,
             child: Align(
-              alignment: Alignment.centerRight,
-              child: selectedBranch == null
-                  ? Text('All', style: t.caption)
-                  : SoftButton(
-                      label: 'Adjust',
-                      compact: true,
-                      onPressed: () => onAdjust(row),
-                    ),
+              alignment: Alignment.center,
+              child: WsStatusPill(status: row.status),
             ),
           ),
+          // Expanded(
+          //   flex: _fAction,
+          //   child: Align(
+          //     alignment: Alignment.centerRight,
+          //     child: selectedBranch == null
+          //         ? Text('All', style: t.caption)
+          //         : SoftButton(
+          //             label: 'Adjust',
+          //             compact: true,
+          //             onPressed: () => onAdjust(row),
+          //           ),
+          //   ),
+          // ),
         ],
       ),
     );
@@ -267,7 +251,7 @@ class _SortHeader extends StatelessWidget {
   final String label;
   final StockSortColumn column;
   final MainAxisAlignment align;
-  final WholesaleStockProvider provider;
+  final StockProvider provider;
 
   @override
   Widget build(BuildContext context) {

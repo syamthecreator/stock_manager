@@ -7,22 +7,22 @@ import 'package:stock_manager/core/widgets/app_charts.dart';
 import 'package:stock_manager/core/widgets/app_common_widgets.dart';
 import 'package:stock_manager/core/widgets/app_dialog.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 
 import 'shop_dialogs.dart';
 
 /// Partner card displaying branch count, stock alerts, sell-through ring,
 /// and sent/sold/balance totals. Tapping opens the shop's detail workspace.
-class WsShopCard extends StatelessWidget {
-  const WsShopCard({super.key, required this.shop});
+class ShopCard extends StatelessWidget {
+  const ShopCard({super.key, required this.shop});
 
-  final WholesaleShop shop;
+  final Shop shop;
 
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
     final t = context.dsText;
-    final provider = context.read<WholesaleStockProvider>();
+    final provider = context.read<StockProvider>();
 
     final branches = provider.branchesForShop(shop.id);
     final summary = provider.computeShopSummary(shop.id);
@@ -138,13 +138,13 @@ class WsShopCard extends StatelessWidget {
 class _ShopMenu extends StatelessWidget {
   const _ShopMenu({required this.shop});
 
-  final WholesaleShop shop;
+  final Shop shop;
 
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
     final t = context.dsText;
-    final provider = context.read<WholesaleStockProvider>();
+    final provider = context.read<StockProvider>();
     return PopupMenuButton<String>(
       tooltip: 'Shop options',
       padding: EdgeInsets.zero,

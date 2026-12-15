@@ -1,17 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
-
+import 'package:stock_manager/core/provider/stock_provider.dart';
 import 'package:stock_manager/core/theme/app_colors.dart';
 import 'package:stock_manager/core/theme/app_theme.dart';
+import 'package:stock_manager/core/utils/file_download.dart';
 import 'package:stock_manager/core/widgets/app_buttons.dart';
 import 'package:stock_manager/core/widgets/app_common_widgets.dart';
 import 'package:stock_manager/core/widgets/app_dialog.dart';
+import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
+import 'package:stock_manager/features/shops/services/document_export_service.dart';
 
-String _branchName(List<WholesaleBranch> branches, String branchId) =>
+String _branchName(List<Branch> branches, String branchId) =>
     branches.where((b) => b.id == branchId).firstOrNull?.name ??
     'Unknown Branch';
+
+String _ensureExtension(String rawName, String ext) {
+  final safe = rawName
+      .trim()
+      .replaceAll(RegExp(r'[^a-zA-Z0-9._-]+'), '_')
+      .replaceAll(RegExp(r'^_+|_+$'), '');
+  final base = safe.isEmpty ? 'export' : safe;
+  final dotExt = '.$ext';
+  if (base.toLowerCase().endsWith(dotExt)) return base;
+  final stripped = base.replaceFirst(RegExp(r'\.[^.]+$'), '');
+  return '$stripped$dotExt';
+}
 
 /// Line items revealed when an invoice / report tile expands.
 class _ItemRows extends StatelessWidget {
@@ -74,6 +87,8 @@ class _HistoryTile extends StatelessWidget {
     required this.accent,
     required this.title,
     required this.subtitle,
+    required this.downloadTooltip,
+    required this.onDownload,
     required this.deleteTooltip,
     required this.onDelete,
     required this.items,
@@ -83,6 +98,8 @@ class _HistoryTile extends StatelessWidget {
   final Accent accent;
   final String title;
   final String subtitle;
+  final String downloadTooltip;
+  final VoidCallback onDownload;
   final String deleteTooltip;
   final VoidCallback onDelete;
   final List<(String, String, String)> items;
@@ -109,14 +126,29 @@ class _HistoryTile extends StatelessWidget {
           style: t.caption,
         ),
       ),
-      trailing: AppIconButton(
-        icon: RemixIcons.delete_bin_line,
-        tooltip: deleteTooltip,
-        size: 34,
-        iconSize: 17,
-        bordered: false,
-        color: c.danger.solid,
-        onTap: onDelete,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AppIconButton(
+            icon: RemixIcons.download_2_line,
+            tooltip: downloadTooltip,
+            size: 34,
+            iconSize: 17,
+            bordered: false,
+            color: c.textSecondary,
+            onTap: onDownload,
+          ),
+          const SizedBox(width: 4),
+          AppIconButton(
+            icon: RemixIcons.delete_bin_line,
+            tooltip: deleteTooltip,
+            size: 34,
+            iconSize: 17,
+            bordered: false,
+            color: c.danger.solid,
+            onTap: onDelete,
+          ),
+        ],
       ),
       children: [_ItemRows(items: items)],
     );
@@ -124,17 +156,17 @@ class _HistoryTile extends StatelessWidget {
 }
 
 /// Uploaded invoices tab.
-class WsInvoicesList extends StatelessWidget {
-  const WsInvoicesList({
+class InvoicesList extends StatelessWidget {
+  const InvoicesList({
     super.key,
     required this.provider,
     required this.invoices,
     required this.branches,
   });
 
-  final WholesaleStockProvider provider;
-  final List<WholesaleInvoice> invoices;
-  final List<WholesaleBranch> branches;
+  final StockProvider provider;
+  final List<Invoice> invoices;
+  final List<Branch> branches;
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +191,18 @@ class WsInvoicesList extends StatelessWidget {
           title: '${inv.invoiceNumber}  •  $branchName',
           subtitle:
               'Date: ${inv.invoiceDate ?? '-'}  •  ${inv.items.length} items  •  Total: ${inv.totalQty} pcs',
+          downloadTooltip: 'Download PDF',
+          onDownload: () async {
+            final bytes = await DocumentExportService.buildInvoicePdf(
+              inv,
+              branchName: branchName,
+            );
+            final fileName = _ensureExtension(
+              inv.fileName ?? inv.invoiceNumber,
+              'pdf',
+            );
+            await downloadBinaryFile(fileName, bytes, 'application/pdf');
+          },
           deleteTooltip: 'Remove Invoice',
           items: [
             for (final it in inv.items)
@@ -183,17 +227,17 @@ class WsInvoicesList extends StatelessWidget {
 }
 
 /// Uploaded sales reports tab.
-class WsReportsList extends StatelessWidget {
-  const WsReportsList({
+class ReportsList extends StatelessWidget {
+  const ReportsList({
     super.key,
     required this.provider,
     required this.reports,
     required this.branches,
   });
 
-  final WholesaleStockProvider provider;
-  final List<WholesaleSalesReport> reports;
-  final List<WholesaleBranch> branches;
+  final StockProvider provider;
+  final List<SalesReport> reports;
+  final List<Branch> branches;
 
   @override
   Widget build(BuildContext context) {
@@ -218,6 +262,19 @@ class WsReportsList extends StatelessWidget {
           title: '${rep.fileName}  •  $branchName',
           subtitle:
               'Site: ${rep.siteCode ?? '-'}  •  Period: ${rep.dateRangeStart ?? '-'} to ${rep.dateRangeEnd ?? '-'}  •  Net Sold: ${rep.totalSoldQty} pcs',
+          downloadTooltip: 'Download XLSX',
+          onDownload: () async {
+            final bytes = DocumentExportService.buildSalesReportXlsx(
+              rep,
+              branchName: branchName,
+            );
+            final fileName = _ensureExtension(rep.fileName, 'xlsx');
+            await downloadBinaryFile(
+              fileName,
+              bytes,
+              'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            );
+          },
           deleteTooltip: 'Remove Report',
           items: [
             for (final it in rep.items)
@@ -242,17 +299,17 @@ class WsReportsList extends StatelessWidget {
 }
 
 /// Manual stock adjustments tab.
-class WsAdjustmentsList extends StatelessWidget {
-  const WsAdjustmentsList({
+class AdjustmentsList extends StatelessWidget {
+  const AdjustmentsList({
     super.key,
     required this.provider,
     required this.adjustments,
     required this.branches,
   });
 
-  final WholesaleStockProvider provider;
-  final List<WholesaleAdjustment> adjustments;
-  final List<WholesaleBranch> branches;
+  final StockProvider provider;
+  final List<Adjustment> adjustments;
+  final List<Branch> branches;
 
   @override
   Widget build(BuildContext context) {

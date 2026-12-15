@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 import 'package:stock_manager/core/utils/csv_download.dart';
 import 'package:stock_manager/core/widgets/app_dialog.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
@@ -16,7 +16,7 @@ import 'package:stock_manager/features/shops/services/xlsx_to_csv_converter.dart
 abstract final class ShopActionsController {
   static Future<void> addShop(
     BuildContext context,
-    WholesaleStockProvider provider,
+    StockProvider provider,
   ) async {
     final name = await showShopFormDialog(context);
     if (name != null && context.mounted) {
@@ -26,7 +26,7 @@ abstract final class ShopActionsController {
 
   static Future<void> addBranch(
     BuildContext context,
-    WholesaleStockProvider provider,
+    StockProvider provider,
     String shopId,
   ) async {
     final res = await showBranchFormDialog(context);
@@ -44,8 +44,8 @@ abstract final class ShopActionsController {
 
   static Future<void> editBranch(
     BuildContext context,
-    WholesaleStockProvider provider,
-    WholesaleBranch branch,
+    StockProvider provider,
+    Branch branch,
   ) async {
     final res = await showBranchFormDialog(context, existing: branch);
     if (res != null && context.mounted) {
@@ -62,8 +62,8 @@ abstract final class ShopActionsController {
 
   static Future<void> deleteBranch(
     BuildContext context,
-    WholesaleStockProvider provider,
-    WholesaleBranch branch,
+    StockProvider provider,
+    Branch branch,
   ) async {
     final ok = await showDsConfirmDialog(
       context,
@@ -78,9 +78,9 @@ abstract final class ShopActionsController {
 
   static Future<void> uploadInvoicePdf(
     BuildContext context,
-    WholesaleStockProvider provider,
-    WholesaleShop shop,
-    WholesaleBranch? selectedBranch,
+    StockProvider provider,
+    Shop shop,
+    Branch? selectedBranch,
   ) async {
     final branches = provider.branchesForShop(shop.id);
     if (branches.isEmpty) {
@@ -143,7 +143,7 @@ abstract final class ShopActionsController {
       }
 
       await provider.addInvoice(
-        WholesaleInvoice(
+        Invoice(
           id: 'inv_${DateTime.now().microsecondsSinceEpoch}',
           shopId: shop.id,
           branchId: confirm.branchId,
@@ -175,9 +175,9 @@ abstract final class ShopActionsController {
 
   static Future<void> uploadSalesFile(
     BuildContext context,
-    WholesaleStockProvider provider,
-    WholesaleShop shop,
-    WholesaleBranch? selectedBranch,
+    StockProvider provider,
+    Shop shop,
+    Branch? selectedBranch,
   ) async {
     final picked = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -217,7 +217,7 @@ abstract final class ShopActionsController {
 
       for (final group in parsed.siteGroups) {
         final isDefaultSite = group.siteCode.trim().toLowerCase() == 'default';
-        WholesaleBranch? branch;
+        Branch? branch;
 
         if (isDefaultSite) {
           branch = selectedBranch;
@@ -265,7 +265,7 @@ abstract final class ShopActionsController {
         }
 
         await provider.addSalesReport(
-          WholesaleSalesReport(
+          SalesReport(
             id: 'rep_${DateTime.now().microsecondsSinceEpoch}_${group.siteCode}',
             shopId: shop.id,
             branchId: branch.id,
@@ -307,7 +307,7 @@ abstract final class ShopActionsController {
 
   static Future<void> adjustRow(
     BuildContext context,
-    WholesaleStockProvider provider,
+    StockProvider provider,
     String shopId,
     String branchId,
     BranchStockSummaryRow row,
@@ -316,7 +316,7 @@ abstract final class ShopActionsController {
     if (res == null || !context.mounted) return;
 
     await provider.addAdjustment(
-      WholesaleAdjustment(
+      Adjustment(
         id: 'adj_${DateTime.now().microsecondsSinceEpoch}',
         shopId: shopId,
         branchId: branchId,

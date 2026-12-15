@@ -6,14 +6,14 @@ enum StockSortColumn { status, article, sent, sold, balance }
 
 enum WorkspaceSection { overview, shops }
 
-class WholesaleStockProvider extends ChangeNotifier {
-  final WholesaleStockService _service = WholesaleStockService.instance;
+class StockProvider extends ChangeNotifier {
+  final StockService _service = StockService.instance;
 
-  List<WholesaleShop> _shops = [];
-  List<WholesaleBranch> _branches = [];
-  List<WholesaleInvoice> _invoices = [];
-  List<WholesaleSalesReport> _reports = [];
-  List<WholesaleAdjustment> _adjustments = [];
+  List<Shop> _shops = [];
+  List<Branch> _branches = [];
+  List<Invoice> _invoices = [];
+  List<SalesReport> _reports = [];
+  List<Adjustment> _adjustments = [];
 
   bool _loading = false;
   bool _initialized = false;
@@ -31,11 +31,11 @@ class WholesaleStockProvider extends ChangeNotifier {
   bool _last30DaysOnly = false;
   bool _sidebarCollapsed = false;
 
-  List<WholesaleShop> get shops => List.unmodifiable(_shops);
-  List<WholesaleBranch> get branches => List.unmodifiable(_branches);
-  List<WholesaleInvoice> get invoices => List.unmodifiable(_invoices);
-  List<WholesaleSalesReport> get reports => List.unmodifiable(_reports);
-  List<WholesaleAdjustment> get adjustments => List.unmodifiable(_adjustments);
+  List<Shop> get shops => List.unmodifiable(_shops);
+  List<Branch> get branches => List.unmodifiable(_branches);
+  List<Invoice> get invoices => List.unmodifiable(_invoices);
+  List<SalesReport> get reports => List.unmodifiable(_reports);
+  List<Adjustment> get adjustments => List.unmodifiable(_adjustments);
   bool get loading => _loading;
   bool get busy => _busy;
 
@@ -61,11 +61,11 @@ class WholesaleStockProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  WholesaleShop? get selectedShop => _selectedShopId == null
+  Shop? get selectedShop => _selectedShopId == null
       ? null
       : _shops.where((s) => s.id == _selectedShopId).firstOrNull;
 
-  WholesaleBranch? get selectedBranch {
+  Branch? get selectedBranch {
     final shop = selectedShop;
     if (shop == null || _selectedBranchId == null) return null;
     return branchesForShop(shop.id)
@@ -73,7 +73,7 @@ class WholesaleStockProvider extends ChangeNotifier {
         .firstOrNull;
   }
 
-  List<WholesaleShop> get filteredShops {
+  List<Shop> get filteredShops {
     final query = _shopSearch.trim().toLowerCase();
     if (query.isEmpty) return shops;
     return _shops.where((s) => s.name.toLowerCase().contains(query)).toList();
@@ -161,28 +161,28 @@ class WholesaleStockProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  List<WholesaleBranch> branchesForShop(String shopId) =>
+  List<Branch> branchesForShop(String shopId) =>
       _branches.where((b) => b.shopId == shopId).toList();
 
-  List<WholesaleInvoice> invoicesForBranch(String branchId) =>
+  List<Invoice> invoicesForBranch(String branchId) =>
       _invoices.where((i) => i.branchId == branchId).toList();
 
-  List<WholesaleInvoice> invoicesForShop(String shopId) =>
+  List<Invoice> invoicesForShop(String shopId) =>
       _invoices.where((i) => i.shopId == shopId).toList();
 
-  List<WholesaleSalesReport> reportsForBranch(String branchId) =>
+  List<SalesReport> reportsForBranch(String branchId) =>
       _reports.where((r) => r.branchId == branchId).toList();
 
-  List<WholesaleSalesReport> reportsForShop(String shopId) =>
+  List<SalesReport> reportsForShop(String shopId) =>
       _reports.where((r) => r.shopId == shopId).toList();
 
-  List<WholesaleAdjustment> adjustmentsForBranch(String branchId) =>
+  List<Adjustment> adjustmentsForBranch(String branchId) =>
       _adjustments.where((a) => a.branchId == branchId).toList();
 
-  List<WholesaleAdjustment> adjustmentsForShop(String shopId) =>
+  List<Adjustment> adjustmentsForShop(String shopId) =>
       _adjustments.where((a) => a.shopId == shopId).toList();
 
-  WholesaleBranch? findBranchBySiteCode(String shopId, String siteCode) {
+  Branch? findBranchBySiteCode(String shopId, String siteCode) {
     final code = siteCode.trim().toLowerCase();
     if (code.isEmpty || code == 'default') return null;
     for (final branch in branchesForShop(shopId)) {
@@ -193,7 +193,7 @@ class WholesaleStockProvider extends ChangeNotifier {
     return null;
   }
 
-  WholesaleBranch? matchBranchByConsignee(String shopId, String consigneeText) {
+  Branch? matchBranchByConsignee(String shopId, String consigneeText) {
     final lower = consigneeText.toLowerCase();
     if (lower.isEmpty) return null;
     for (final branch in branchesForShop(shopId)) {
@@ -224,14 +224,14 @@ class WholesaleStockProvider extends ChangeNotifier {
     );
   }
 
-  Future<WholesaleShop> addShop(String name) async {
-    final shop = WholesaleShop(
+  Future<Shop> addShop(String name) async {
+    final shop = Shop(
       id: 'shop_${DateTime.now().microsecondsSinceEpoch}',
       name: name.trim(),
       createdAt: DateTime.now(),
     );
     _shops = [..._shops, shop];
-    await _persist();
+    await Future.wait([_persist(), _service.upsertShop(shop)]);
     notifyListeners();
     return shop;
   }
@@ -241,8 +241,9 @@ class WholesaleStockProvider extends ChangeNotifier {
     if (trimmed.isEmpty) return;
     final index = _shops.indexWhere((s) => s.id == shopId);
     if (index == -1) return;
-    _shops = [..._shops]..[index] = _shops[index].copyWith(name: trimmed);
-    await _persist();
+    final updated = _shops[index].copyWith(name: trimmed);
+    _shops = [..._shops]..[index] = updated;
+    await Future.wait([_persist(), _service.upsertShop(updated)]);
     notifyListeners();
   }
 
@@ -256,18 +257,18 @@ class WholesaleStockProvider extends ChangeNotifier {
       _selectedShopId = null;
       _selectedBranchId = null;
     }
-    await _persist();
+    await Future.wait([_persist(), _service.deleteShop(shopId)]);
     notifyListeners();
   }
 
-  Future<WholesaleBranch> addBranch({
+  Future<Branch> addBranch({
     required String shopId,
     required String name,
     List<String> siteCodes = const [],
     List<String> addressKeywords = const [],
     int lowStockThreshold = 5,
   }) async {
-    final branch = WholesaleBranch(
+    final branch = Branch(
       id: 'branch_${DateTime.now().microsecondsSinceEpoch}',
       shopId: shopId,
       name: name.trim(),
@@ -279,16 +280,16 @@ class WholesaleStockProvider extends ChangeNotifier {
       createdAt: DateTime.now(),
     );
     _branches = [..._branches, branch];
-    await _persist();
+    await Future.wait([_persist(), _service.upsertBranch(branch)]);
     notifyListeners();
     return branch;
   }
 
-  Future<void> updateBranch(WholesaleBranch updated) async {
+  Future<void> updateBranch(Branch updated) async {
     final index = _branches.indexWhere((b) => b.id == updated.id);
     if (index == -1) return;
     _branches = [..._branches]..[index] = updated;
-    await _persist();
+    await Future.wait([_persist(), _service.upsertBranch(updated)]);
     notifyListeners();
   }
 
@@ -301,10 +302,11 @@ class WholesaleStockProvider extends ChangeNotifier {
     final existing = _branches[index];
     if (existing.siteCodes.contains(trimmed)) return;
 
-    _branches = [
-      ..._branches,
-    ]..[index] = existing.copyWith(siteCodes: [...existing.siteCodes, trimmed]);
-    await _persist();
+    final updated = existing.copyWith(
+      siteCodes: [...existing.siteCodes, trimmed],
+    );
+    _branches = [..._branches]..[index] = updated;
+    await Future.wait([_persist(), _service.upsertBranch(updated)]);
     notifyListeners();
   }
 
@@ -316,43 +318,43 @@ class WholesaleStockProvider extends ChangeNotifier {
     if (_selectedBranchId == branchId) {
       _selectedBranchId = null;
     }
-    await _persist();
+    await Future.wait([_persist(), _service.deleteBranch(branchId)]);
     notifyListeners();
   }
 
-  Future<void> addInvoice(WholesaleInvoice invoice) async {
+  Future<void> addInvoice(Invoice invoice) async {
     _invoices = [invoice, ..._invoices];
-    await _persist();
+    await Future.wait([_persist(), _service.upsertInvoice(invoice)]);
     notifyListeners();
   }
 
   Future<void> deleteInvoice(String invoiceId) async {
     _invoices = _invoices.where((i) => i.id != invoiceId).toList();
-    await _persist();
+    await Future.wait([_persist(), _service.deleteInvoice(invoiceId)]);
     notifyListeners();
   }
 
-  Future<void> addSalesReport(WholesaleSalesReport report) async {
+  Future<void> addSalesReport(SalesReport report) async {
     _reports = [report, ..._reports];
-    await _persist();
+    await Future.wait([_persist(), _service.upsertSalesReport(report)]);
     notifyListeners();
   }
 
   Future<void> deleteSalesReport(String reportId) async {
     _reports = _reports.where((r) => r.id != reportId).toList();
-    await _persist();
+    await Future.wait([_persist(), _service.deleteSalesReport(reportId)]);
     notifyListeners();
   }
 
-  Future<void> addAdjustment(WholesaleAdjustment adjustment) async {
+  Future<void> addAdjustment(Adjustment adjustment) async {
     _adjustments = [adjustment, ..._adjustments];
-    await _persist();
+    await Future.wait([_persist(), _service.upsertAdjustment(adjustment)]);
     notifyListeners();
   }
 
   Future<void> deleteAdjustment(String adjustmentId) async {
     _adjustments = _adjustments.where((a) => a.id != adjustmentId).toList();
-    await _persist();
+    await Future.wait([_persist(), _service.deleteAdjustment(adjustmentId)]);
     notifyListeners();
   }
 
@@ -413,9 +415,9 @@ class WholesaleStockProvider extends ChangeNotifier {
   }
 
   List<BranchStockSummaryRow> _computeSummary({
-    required List<WholesaleInvoice> invoices,
-    required List<WholesaleSalesReport> reports,
-    required List<WholesaleAdjustment> adjustments,
+    required List<Invoice> invoices,
+    required List<SalesReport> reports,
+    required List<Adjustment> adjustments,
     required int lowStockThreshold,
   }) {
     final Map<String, _StockAccumulator> summaryMap = {};

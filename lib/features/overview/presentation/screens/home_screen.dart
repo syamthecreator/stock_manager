@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 import 'package:stock_manager/core/provider/theme_provider.dart';
 import 'package:stock_manager/core/theme/app_theme.dart';
 import 'package:stock_manager/core/widgets/app_buttons.dart';
@@ -9,14 +9,14 @@ import 'package:stock_manager/core/widgets/app_shell.dart';
 import 'package:stock_manager/core/widgets/app_sidebar.dart';
 import 'package:stock_manager/features/overview/presentation/widgets/overview_dashboard.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
-import 'package:stock_manager/features/shops/presentation/controllers/shop_actions_controller.dart';
+import 'package:stock_manager/features/shops/controllers/shop_actions_controller.dart';
 import 'package:stock_manager/features/shops/presentation/screens/shop_details_screen.dart';
 import 'package:stock_manager/features/shops/presentation/screens/shops_workspace_screen.dart';
 
 /// Root application screen wiring [WsAppShell] with Overview, Shops Workspace,
 /// and Shop/Branch detail views.
-class WholesaleHomeScreen extends StatelessWidget {
-  const WholesaleHomeScreen({super.key});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class WholesaleHomeScreen extends StatelessWidget {
   }
 
   Widget _buildShell(BuildContext context) {
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
     final themeProvider = context.watch<ThemeProvider>();
     final selectedShop = provider.selectedShop;
     final selectedBranch = provider.selectedBranch;
@@ -103,7 +103,7 @@ class WholesaleHomeScreen extends StatelessWidget {
               onAddShop: () => ShopActionsController.addShop(ctx, provider),
             );
           }
-          return const WsOverviewDashboard();
+          return const OverviewDashboard();
         },
       ),
     );
@@ -111,9 +111,9 @@ class WholesaleHomeScreen extends StatelessWidget {
 
   List<Widget> _buildHeaderActions(
     BuildContext context,
-    WholesaleStockProvider provider,
-    WholesaleShop? selectedShop,
-    WholesaleBranch? selectedBranch, {
+    StockProvider provider,
+    Shop? selectedShop,
+    Branch? selectedBranch, {
     required bool isShopsSection,
   }) {
     if (selectedShop == null) {

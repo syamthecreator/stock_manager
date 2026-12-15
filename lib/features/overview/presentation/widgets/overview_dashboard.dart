@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
 import 'package:stock_manager/core/theme/app_colors.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 
 import 'package:stock_manager/core/theme/app_theme.dart';
 import 'package:stock_manager/core/theme/design_tokens.dart';
@@ -12,13 +12,13 @@ import 'package:stock_manager/core/widgets/app_charts.dart';
 import 'package:stock_manager/core/widgets/app_common_widgets.dart';
 
 /// Premium animated overview: hero summary, KPI tiles, charts,
-class WsOverviewDashboard extends StatelessWidget {
-  const WsOverviewDashboard({super.key});
+class OverviewDashboard extends StatelessWidget {
+  const OverviewDashboard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
 
     final globalSummary = provider.computeGlobalSummary();
     final metrics = StockMetrics.fromRows(globalSummary);

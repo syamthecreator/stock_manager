@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
+import 'package:stock_manager/features/shops/services/document_export_service.dart';
 import 'package:stock_manager/features/shops/services/stock_file_parser.dart';
 
 void main() {
@@ -104,6 +106,53 @@ LuLu Express Freshmarket,9216,2026-07-01,HOMEWELL,1911805,2280035476249,HW P/Fra
       final express = parsed.siteGroups.firstWhere((g) => g.siteCode == '9216');
       expect(express.siteName, 'LuLu Express Freshmarket');
       expect(express.totalSoldQty, 5);
+    });
+  });
+
+  group('DocumentExportService', () {
+    test('generates valid PDF bytes for an invoice', () async {
+      final invoice = Invoice(
+        id: 'inv_1',
+        shopId: 'shop_1',
+        branchId: 'branch_1',
+        invoiceNumber: 'B2B-DEMO-020',
+        invoiceDate: '14-Dec-26',
+        totalQty: 5,
+        items: const [
+          LineItem(articleCode: '1911802', description: 'Frame A', quantity: 5),
+        ],
+        uploadedAt: DateTime(2026, 12, 14),
+      );
+      final bytes = await DocumentExportService.buildInvoicePdf(
+        invoice,
+        branchName: 'Kochi',
+      );
+      expect(bytes.length, greaterThan(100));
+      expect(String.fromCharCodes(bytes.take(4)), '%PDF');
+    });
+
+    test('generates valid XLSX bytes for a sales report', () {
+      final report = SalesReport(
+        id: 'rep_1',
+        shopId: 'shop_1',
+        branchId: 'branch_1',
+        siteCode: '9301',
+        fileName: 'Demo_Sales.xlsx',
+        fileHash: 'abc',
+        dateRangeStart: '14-Dec-26',
+        dateRangeEnd: '14-Dec-26',
+        totalSoldQty: 12,
+        items: const [
+          LineItem(articleCode: '1911805', description: 'Frame B', quantity: 12),
+        ],
+        uploadedAt: DateTime(2026, 12, 14),
+      );
+      final bytes = DocumentExportService.buildSalesReportXlsx(
+        report,
+        branchName: 'Kochi',
+      );
+      expect(bytes.length, greaterThan(100));
+      expect(String.fromCharCodes(bytes.take(2)), 'PK');
     });
   });
 }

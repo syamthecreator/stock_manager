@@ -13,7 +13,7 @@ class ParsedInvoicePdf {
   final String? invoiceDate;
   final String? poNumber;
   final String consigneeText;
-  final List<WholesaleLineItem> items;
+  final List<LineItem> items;
 
   int get totalQty => items.fold(0, (sum, item) => sum + item.quantity);
 }
@@ -31,7 +31,7 @@ class ParsedSiteSalesGroup {
   final String? siteName;
   final String? dateRangeStart;
   final String? dateRangeEnd;
-  final List<WholesaleLineItem> items;
+  final List<LineItem> items;
 
   int get totalSoldQty => items.fold(0, (sum, item) => sum + item.quantity);
 }
@@ -135,7 +135,7 @@ class InvoicePdfParser {
     return '';
   }
 
-  static List<WholesaleLineItem> _extractLineItems(String text) {
+  static List<LineItem> _extractLineItems(String text) {
     final rawLines = text
         .split(RegExp(r'\r?\n'))
         .map((l) => l.trim())
@@ -159,7 +159,7 @@ class InvoicePdfParser {
       }
     }
 
-    final Map<String, WholesaleLineItem> byArticle = {};
+    final Map<String, LineItem> byArticle = {};
     for (final line in mergedLines) {
       final match = _itemLineRegex.firstMatch(line);
       if (match == null) continue;
@@ -175,13 +175,13 @@ class InvoicePdfParser {
 
       final existing = byArticle[articleCode];
       if (existing != null) {
-        byArticle[articleCode] = WholesaleLineItem(
+        byArticle[articleCode] = LineItem(
           articleCode: articleCode,
           description: existing.description,
           quantity: existing.quantity + qty,
         );
       } else {
-        byArticle[articleCode] = WholesaleLineItem(
+        byArticle[articleCode] = LineItem(
           articleCode: articleCode,
           description: description,
           quantity: qty,
@@ -362,12 +362,12 @@ class _SiteAccumulator {
   final String siteCode;
   String? siteName;
   final List<String> dates = [];
-  final Map<String, WholesaleLineItem> items = {};
+  final Map<String, LineItem> items = {};
 
   void addItem(String articleCode, String description, int qty) {
     final existing = items[articleCode];
     if (existing != null) {
-      items[articleCode] = WholesaleLineItem(
+      items[articleCode] = LineItem(
         articleCode: articleCode,
         description: existing.description.isNotEmpty
             ? existing.description
@@ -375,7 +375,7 @@ class _SiteAccumulator {
         quantity: existing.quantity + qty,
       );
     } else {
-      items[articleCode] = WholesaleLineItem(
+      items[articleCode] = LineItem(
         articleCode: articleCode,
         description: description,
         quantity: qty,

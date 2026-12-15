@@ -10,7 +10,6 @@ import 'package:stock_manager/core/widgets/app_buttons.dart';
 import 'package:stock_manager/core/widgets/app_dialog.dart';
 
 /// Shared field decoration. Colours, borders and focus ring come from
-/// [DsTheme]; only label / hint / icon differ per field.
 InputDecoration _fieldDecoration({
   required String label,
   String? hintText,
@@ -27,10 +26,7 @@ InputDecoration _fieldDecoration({
 // SHOP FORM
 // ---------------------------------------------------------------------------
 
-Future<String?> showShopFormDialog(
-  BuildContext context, {
-  WholesaleShop? existing,
-}) {
+Future<String?> showShopFormDialog(BuildContext context, {Shop? existing}) {
   final controller = TextEditingController(text: existing?.name ?? '');
   final isEdit = existing != null;
 
@@ -92,7 +88,7 @@ class BranchFormResult {
 
 Future<BranchFormResult?> showBranchFormDialog(
   BuildContext context, {
-  WholesaleBranch? existing,
+  Branch? existing,
   String? initialSiteCode,
   String? initialName,
 }) {
@@ -195,9 +191,8 @@ Future<String?> showMapSiteCodeDialog(
   required String siteCode,
   String? siteNameHint,
   String? initialBranchId,
-  required List<WholesaleBranch> existingBranches,
-  required Future<WholesaleBranch> Function(String name, String siteCode)
-  onCreateBranch,
+  required List<Branch> existingBranches,
+  required Future<Branch> Function(String name, String siteCode) onCreateBranch,
 }) async {
   final isDefaultSite = siteCode.trim().toLowerCase() == 'default';
   final resolvedInitialId =
@@ -322,7 +317,7 @@ class InvoiceConfirmResult {
 Future<InvoiceConfirmResult?> showInvoicePreviewDialog(
   BuildContext context, {
   required ParsedInvoicePdf parsed,
-  required List<WholesaleBranch> branches,
+  required List<Branch> branches,
   required String? initialBranchId,
 }) {
   String? branchId =

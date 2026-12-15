@@ -5,7 +5,7 @@ import 'package:stock_manager/core/theme/app_theme.dart';
 import 'package:stock_manager/core/widgets/app_animations.dart';
 import 'package:stock_manager/core/widgets/app_buttons.dart';
 import 'package:stock_manager/core/widgets/app_common_widgets.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 
 import '../widgets/shop_status_badge.dart';
 
@@ -19,7 +19,7 @@ class ShopsWorkspaceScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
     final shops = provider.filteredShops;
 
     return SingleChildScrollView(
@@ -99,7 +99,7 @@ class ShopsWorkspaceScreen extends StatelessWidget {
               itemBuilder: (context, index) => Reveal(
                 key: ValueKey(shops[index].id),
                 delay: 240 + (index.clamp(0, 8)) * 70,
-                child: WsShopCard(shop: shops[index]),
+                child: ShopCard(shop: shops[index]),
               ),
             ),
           const SizedBox(height: 8),

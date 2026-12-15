@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 import 'package:stock_manager/core/theme/app_theme.dart';
 import 'package:stock_manager/core/theme/design_tokens.dart';
 import 'package:stock_manager/core/widgets/app_buttons.dart';
@@ -11,7 +11,7 @@ import 'package:stock_manager/features/overview/presentation/widgets/history_lis
 import 'package:stock_manager/features/overview/presentation/widgets/stock_table.dart';
 import 'package:stock_manager/features/shops/models/stock_manager_models.dart';
 
-import '../controllers/shop_actions_controller.dart';
+import '../../controllers/shop_actions_controller.dart';
 
 /// Branch- and shop-level stock balance, invoices, sales reports, and
 /// adjustments workspace.
@@ -22,7 +22,7 @@ class ShopDetailsScreen extends StatelessWidget {
     required this.compact,
   });
 
-  final WholesaleShop shop;
+  final Shop shop;
   final bool compact;
 
   // Single vertical rhythm for the whole screen.
@@ -31,7 +31,7 @@ class ShopDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.ds;
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
     final branches = provider.branchesForShop(shop.id);
     final selectedBranch = provider.selectedBranch;
 
@@ -117,17 +117,17 @@ class ShopDetailsScreen extends StatelessWidget {
           );
         },
       ),
-      1 => WsInvoicesList(
+      1 => InvoicesList(
         invoices: invoices,
         branches: branches,
         provider: provider,
       ),
-      2 => WsReportsList(
+      2 => ReportsList(
         reports: reports,
         branches: branches,
         provider: provider,
       ),
-      _ => WsAdjustmentsList(
+      _ => AdjustmentsList(
         adjustments: adjustments,
         branches: branches,
         provider: provider,
@@ -178,9 +178,9 @@ class _BranchFilterStrip extends StatelessWidget {
   });
 
   final String shopId;
-  final List<WholesaleBranch> branches;
-  final WholesaleBranch? selectedBranch;
-  final WholesaleStockProvider provider;
+  final List<Branch> branches;
+  final Branch? selectedBranch;
+  final StockProvider provider;
 
   @override
   Widget build(BuildContext context) {
@@ -292,7 +292,7 @@ class _WorkspaceToolbar extends StatelessWidget {
     required this.compact,
   });
 
-  final WholesaleStockProvider provider;
+  final StockProvider provider;
   final int summaryCount;
   final int invoicesCount;
   final int reportsCount;
@@ -359,7 +359,7 @@ class _WorkspaceToolbar extends StatelessWidget {
 class _StatusFilterDropdown extends StatelessWidget {
   const _StatusFilterDropdown({required this.provider});
 
-  final WholesaleStockProvider provider;
+  final StockProvider provider;
 
   @override
   Widget build(BuildContext context) {

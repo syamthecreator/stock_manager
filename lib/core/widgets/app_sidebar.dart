@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:remixicon/remixicon.dart';
+import 'package:stock_manager/core/constants/asset_constants.dart';
 import 'package:stock_manager/core/provider/theme_provider.dart';
-import 'package:stock_manager/core/provider/stock_manager_provider.dart';
+import 'package:stock_manager/core/provider/stock_provider.dart';
 
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
@@ -25,7 +26,6 @@ class BrandMark extends StatelessWidget {
       width: 36,
       height: 36,
       decoration: BoxDecoration(
-        gradient: c.brandGradient,
         borderRadius: BorderRadius.circular(DsRadius.md),
         boxShadow: [
           BoxShadow(
@@ -35,7 +35,15 @@ class BrandMark extends StatelessWidget {
           ),
         ],
       ),
-      child: const Icon(RemixIcons.pulse_line, color: Colors.white, size: 19),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(DsRadius.md),
+        child: Image.asset(
+          AssetConstants.raigonLogo,
+          width: 36,
+          height: 36,
+          fit: BoxFit.cover,
+        ),
+      ),
     );
 
     if (compact) {
@@ -62,13 +70,13 @@ class BrandMark extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Stock Analytics',
+                'Raigon Stocks',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.heading.copyWith(fontSize: 15.5, letterSpacing: -0.2),
               ),
               Text(
-                'Stock Manager',
+                'Stock Managing System',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: t.caption.copyWith(fontSize: 11),
@@ -117,7 +125,7 @@ class Sidebar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.ds;
     final t = context.dsText;
-    final provider = context.watch<WholesaleStockProvider>();
+    final provider = context.watch<StockProvider>();
     final themeProvider = context.watch<ThemeProvider>();
     final selectedShop = provider.selectedShop;
     final isDark = themeProvider.isDark;
